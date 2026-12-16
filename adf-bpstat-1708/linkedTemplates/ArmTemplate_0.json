@@ -1,0 +1,263 @@
+{
+	"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"type": "string",
+			"metadata": "Nome do Data Factory",
+			"defaultValue": "adf-bpstat-1708"
+		},
+		"ls_adls_bpstat_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://stbpstat1708.dfs.core.windows.net/"
+		},
+		"ls_http_bpstat_properties_typeProperties_url": {
+			"type": "string",
+			"defaultValue": "https://bpstat.bportugal.pt/data/v1/"
+		}
+	},
+	"variables": {
+		"factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+	},
+	"resources": [
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_adls_bpstat')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureBlobFS",
+				"typeProperties": {
+					"url": "[parameters('ls_adls_bpstat_properties_typeProperties_url')]"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_http_bpstat')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "HttpServer",
+				"typeProperties": {
+					"url": "[parameters('ls_http_bpstat_properties_typeProperties_url')]",
+					"enableServerCertificateValidation": true,
+					"authenticationType": "Anonymous"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_adls_bronze_pib')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_adls_bpstat",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"series_id": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"fileName": "raw.json",
+						"folderPath": {
+							"value": "bpstat/series_id=@{dataset().series_id}/data=@{formatDateTime(utcNow(),'yyyy-MM-dd')}",
+							"type": "Expression"
+						},
+						"fileSystem": "bronze"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_adls_bpstat')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_http_pib_raw')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_http_bpstat",
+					"type": "LinkedServiceReference"
+				},
+				"parameters": {
+					"domain_id": {
+						"type": "string"
+					},
+					"dataset_id": {
+						"type": "string"
+					},
+					"series_id": {
+						"type": "string"
+					}
+				},
+				"annotations": [],
+				"type": "Binary",
+				"typeProperties": {
+					"location": {
+						"type": "HttpServerLocation",
+						"relativeUrl": {
+							"value": "domains/@{dataset().domain_id}/datasets/@{dataset().dataset_id}?lang=PT&series_ids=@{dataset().series_id}",
+							"type": "Expression"
+						}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_http_bpstat')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pl_ingest_bpstat')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "ForEach1",
+						"type": "ForEach",
+						"dependsOn": [],
+						"userProperties": [],
+						"typeProperties": {
+							"items": {
+								"value": "@pipeline().parameters.series",
+								"type": "Expression"
+							},
+							"activities": [
+								{
+									"name": "Copy data1",
+									"type": "Copy",
+									"dependsOn": [],
+									"policy": {
+										"timeout": "0.12:00:00",
+										"retry": 0,
+										"retryIntervalInSeconds": 30,
+										"secureOutput": false,
+										"secureInput": false
+									},
+									"userProperties": [],
+									"typeProperties": {
+										"source": {
+											"type": "BinarySource",
+											"storeSettings": {
+												"type": "HttpReadSettings",
+												"requestMethod": "GET"
+											},
+											"formatSettings": {
+												"type": "BinaryReadSettings"
+											}
+										},
+										"sink": {
+											"type": "BinarySink",
+											"storeSettings": {
+												"type": "AzureBlobFSWriteSettings"
+											}
+										},
+										"enableStaging": false
+									},
+									"inputs": [
+										{
+											"referenceName": "ds_http_pib_raw",
+											"type": "DatasetReference",
+											"parameters": {
+												"domain_id": {
+													"value": "@item().domain_id",
+													"type": "Expression"
+												},
+												"dataset_id": {
+													"value": "@item().dataset_id",
+													"type": "Expression"
+												},
+												"series_id": {
+													"value": "@item().series_id",
+													"type": "Expression"
+												}
+											}
+										}
+									],
+									"outputs": [
+										{
+											"referenceName": "ds_adls_bronze_pib",
+											"type": "DatasetReference",
+											"parameters": {
+												"series_id": {
+													"value": "@item().series_id",
+													"type": "Expression"
+												}
+											}
+										}
+									]
+								}
+							]
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"parameters": {
+					"series": {
+						"type": "array",
+						"defaultValue": [
+							{
+								"series_id": "12518356",
+								"domain_id": "54",
+								"dataset_id": "ce3e4e50cda325537eff729ef64037cd"
+							},
+							{
+								"series_id": "12519805",
+								"domain_id": "21",
+								"dataset_id": "ec7b2a0f066656833f1013b3a2f9f189"
+							}
+						]
+					}
+				},
+				"annotations": [],
+				"lastPublishTime": "2026-12-16T10:45:03Z"
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/datasets/ds_http_pib_raw')]",
+				"[concat(variables('factoryId'), '/datasets/ds_adls_bronze_pib')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/tr_diario_bpstat')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pl_ingest_bpstat",
+							"type": "PipelineReference"
+						},
+						"parameters": {}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-12-17T06:00:00",
+						"timeZone": "GMT Standard Time"
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pl_ingest_bpstat')]"
+			]
+		}
+	]
+}

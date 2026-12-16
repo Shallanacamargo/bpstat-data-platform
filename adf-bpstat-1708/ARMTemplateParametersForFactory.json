@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adf-bpstat-1708"
+		},
+		"ls_adls_bpstat_properties_typeProperties_url": {
+			"value": "https://stbpstat1708.dfs.core.windows.net/"
+		},
+		"ls_http_bpstat_properties_typeProperties_url": {
+			"value": "https://bpstat.bportugal.pt/data/v1/"
+		}
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"name": "ds_adls_bronze_pib",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_adls_bpstat",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"series_id": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "raw.json",
+				"folderPath": {
+					"value": "bpstat/series_id=@{dataset().series_id}/data=@{formatDateTime(utcNow(),'yyyy-MM-dd')}",
+					"type": "Expression"
+				},
+				"fileSystem": "bronze"
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

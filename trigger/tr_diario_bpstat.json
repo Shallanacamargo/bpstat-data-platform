@@ -1,0 +1,24 @@
+{
+	"name": "tr_diario_bpstat",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "pl_ingest_bpstat",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Minute",
+				"interval": 1,
+				"startTime": "2026-12-17T06:00:00",
+				"timeZone": "GMT Standard Time"
+			}
+		}
+	}
+}

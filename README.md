@@ -24,8 +24,13 @@ pip install duckdb pyjstat pandas pyarrow requests
 python ingestion/extract.py
 python ingestion/to_table.py
 python ingestion/to_silver.py
+python ingestion/quality.py
 python sql/run_sql.py sql/02_variacao_pib.sql
 ```
+## Data quality
+
+`ingestion/quality.py` is a gate between Silver and Gold. It checks completeness, uniqueness, timeliness and validity, and exits with code 1 on failure so an orchestrator can stop the pipeline. Each rule has a unit test that breaks the data on purpose.
+
 ## Power BI report
 
 ![Power BI report](docs/powerbi.png)
@@ -33,6 +38,6 @@ python sql/run_sql.py sql/02_variacao_pib.sql
 `docs/bpstat.pbix` is built on the Gold star schema (`fact_observacao`, `dim_serie`, `dim_data`) exported to CSV. DAX measures pick the right aggregation for each series: sum for annual GDP, average for the monthly deposit rate. GDP growth is nominal, since the series is at current prices.
 
 ## Roadmap
-SData quality checks, machine learning with MLflow, Snowflake
+Machine learning with MLflow, Snowflake
 ## Infrastructure as code
 Terraform (azurerm) in `infra/` creates the Azure resource group, ADLS Gen2 storage with bronze/silver/gold containers and a Data Factory. Tested with plan, apply and destroy.

@@ -49,9 +49,9 @@ python sql/run_sql.py sql/02_variacao_pib.sql
 
 Linear regression cuts the error by about 36% against the baseline, while the random forest does worse than the baseline. Limitation: a single test window, one month ahead.
 
-## Roadmap
+## Snowflake
 
-Snowflake
+`sql/snowflake_gold.sql` recreates the Gold star schema in Snowflake and computes GDP growth with `LAG` and `QUALIFY`. The 2025 result (5.97%) matches the Power BI report. The warehouse is `XSMALL` and suspends after 60 seconds idle to control cost.
 
 ## Infrastructure as code
 Terraform (azurerm) in `infra/` creates the Azure resource group, ADLS Gen2 storage with bronze/silver/gold containers and a Data Factory. Tested with plan, apply and destroy.

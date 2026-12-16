@@ -1,0 +1,32 @@
+{
+	"name": "ds_http_pib_raw",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_http_bpstat",
+			"type": "LinkedServiceReference"
+		},
+		"parameters": {
+			"domain_id": {
+				"type": "string"
+			},
+			"dataset_id": {
+				"type": "string"
+			},
+			"series_id": {
+				"type": "string"
+			}
+		},
+		"annotations": [],
+		"type": "Binary",
+		"typeProperties": {
+			"location": {
+				"type": "HttpServerLocation",
+				"relativeUrl": {
+					"value": "domains/@{dataset().domain_id}/datasets/@{dataset().dataset_id}?lang=PT&series_ids=@{dataset().series_id}",
+					"type": "Expression"
+				}
+			}
+		}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

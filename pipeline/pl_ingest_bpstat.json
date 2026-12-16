@@ -1,0 +1,105 @@
+{
+	"name": "pl_ingest_bpstat",
+	"properties": {
+		"activities": [
+			{
+				"name": "ForEach1",
+				"type": "ForEach",
+				"dependsOn": [],
+				"userProperties": [],
+				"typeProperties": {
+					"items": {
+						"value": "@pipeline().parameters.series",
+						"type": "Expression"
+					},
+					"activities": [
+						{
+							"name": "Copy data1",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "BinarySource",
+									"storeSettings": {
+										"type": "HttpReadSettings",
+										"requestMethod": "GET"
+									},
+									"formatSettings": {
+										"type": "BinaryReadSettings"
+									}
+								},
+								"sink": {
+									"type": "BinarySink",
+									"storeSettings": {
+										"type": "AzureBlobFSWriteSettings"
+									}
+								},
+								"enableStaging": false
+							},
+							"inputs": [
+								{
+									"referenceName": "ds_http_pib_raw",
+									"type": "DatasetReference",
+									"parameters": {
+										"domain_id": {
+											"value": "@item().domain_id",
+											"type": "Expression"
+										},
+										"dataset_id": {
+											"value": "@item().dataset_id",
+											"type": "Expression"
+										},
+										"series_id": {
+											"value": "@item().series_id",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "ds_adls_bronze_pib",
+									"type": "DatasetReference",
+									"parameters": {
+										"series_id": {
+											"value": "@item().series_id",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			}
+		],
+		"parameters": {
+			"series": {
+				"type": "array",
+				"defaultValue": [
+					{
+						"series_id": "12518356",
+						"domain_id": "54",
+						"dataset_id": "ce3e4e50cda325537eff729ef64037cd"
+					},
+					{
+						"series_id": "12519805",
+						"domain_id": "21",
+						"dataset_id": "ec7b2a0f066656833f1013b3a2f9f189"
+					}
+				]
+			}
+		},
+		"annotations": [],
+		"lastPublishTime": "2026-12-16T10:45:03Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

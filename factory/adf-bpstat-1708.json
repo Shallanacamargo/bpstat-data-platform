@@ -1,0 +1,16 @@
+{
+	"name": "adf-bpstat-1708",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "northeurope",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "0a36f5b2-3b88-4bd0-9f37-1ae2e56ecd89",
+		"tenantId": "490050b1-e3db-4507-be57-2e8f49374fd4"
+	}
+}

@@ -222,3 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 data/
+
+.terraform/
+*.tfstate
+*.tfstate.*
+infra/terraform.tfvars

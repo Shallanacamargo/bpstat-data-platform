@@ -1,5 +1,7 @@
 # BPstat Data Platform
 
+[![CI](https://github.com/Shallanacamargo/bpstat-data-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Shallanacamargo/bpstat-data-platform/actions/workflows/ci.yml)
+
 Data engineering project using open data from Banco de Portugal (BPstat API).
 
 ## Architecture

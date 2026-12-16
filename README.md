@@ -26,3 +26,5 @@ python sql/run_sql.py sql/02_variacao_pib.sql
 ```
 ## Roadmap
 Spark and Delta Lake on Databricks, Azure Data Lake, Terraform, CI/CD, Kimball model, Power BI
+## Infrastructure as code
+Terraform (azurerm) in `infra/` creates the Azure resource group, ADLS Gen2 storage with bronze/silver/gold containers and a Data Factory. Tested with plan, apply and destroy.

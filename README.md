@@ -26,7 +26,13 @@ python ingestion/to_table.py
 python ingestion/to_silver.py
 python sql/run_sql.py sql/02_variacao_pib.sql
 ```
+## Power BI report
+
+![Power BI report](docs/powerbi.png)
+
+`docs/bpstat.pbix` is built on the Gold star schema (`fact_observacao`, `dim_serie`, `dim_data`) exported to CSV. DAX measures pick the right aggregation for each series: sum for annual GDP, average for the monthly deposit rate. GDP growth is nominal, since the series is at current prices.
+
 ## Roadmap
-Spark and Delta Lake on Databricks, Azure Data Lake, Terraform, CI/CD, Kimball model, Power BI
+SData quality checks, machine learning with MLflow, Snowflake
 ## Infrastructure as code
 Terraform (azurerm) in `infra/` creates the Azure resource group, ADLS Gen2 storage with bronze/silver/gold containers and a Data Factory. Tested with plan, apply and destroy.

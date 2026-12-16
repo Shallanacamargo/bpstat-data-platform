@@ -37,7 +37,21 @@ python sql/run_sql.py sql/02_variacao_pib.sql
 
 `docs/bpstat.pbix` is built on the Gold star schema (`fact_observacao`, `dim_serie`, `dim_data`) exported to CSV. DAX measures pick the right aggregation for each series: sum for annual GDP, average for the monthly deposit rate. GDP growth is nominal, since the series is at current prices.
 
+## Machine learning
+
+`notebooks/03_ml_mlflow.ipynb` forecasts next month's deposit rate from the previous three months, with runs tracked in MLflow. The last 24 months are held out as a time-based test set.
+
+| Model | MAE (percentage points) |
+|---|---|
+| Linear regression | 0.047 |
+| Baseline (same as last month) | 0.074 |
+| Random forest | 0.091 |
+
+Linear regression cuts the error by about 36% against the baseline, while the random forest does worse than the baseline. Limitation: a single test window, one month ahead.
+
 ## Roadmap
-Machine learning with MLflow, Snowflake
+
+Snowflake
+
 ## Infrastructure as code
 Terraform (azurerm) in `infra/` creates the Azure resource group, ADLS Gen2 storage with bronze/silver/gold containers and a Data Factory. Tested with plan, apply and destroy.
